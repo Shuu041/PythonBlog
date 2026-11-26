@@ -11,23 +11,40 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 from pathlib import Path
 import os
+import shutil
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+if os.environ.get('VERCEL'):
+    _tmp_media = Path('/tmp/media')
+    _src_media = BASE_DIR / 'media'
+    if not _tmp_media.exists() and _src_media.exists():
+        shutil.copytree(_src_media, _tmp_media)
+    else:
+        _tmp_media.mkdir(parents=True, exist_ok=True)
+    MEDIA_ROOT = _tmp_media
+else:
+    MEDIA_ROOT = BASE_DIR / 'media'
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-uuck00+(t1lvm8q*u%ef!ta$whbokgr19_z_6d05hm=y7@*p8-'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-uuck00+(t1lvm8q*u%ef!ta$whbokgr19_z_6d05hm=y7@*p8-'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = ['.vercel.app', '127.0.0.1', 'localhost']
+if os.environ.get('VERCEL_URL'):
+    ALLOWED_HOSTS.append(os.environ['VERCEL_URL'])
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+WHITENOISE_USE_FINDERS = True
 
 
 # Application definition
@@ -45,6 +62,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -58,7 +76,7 @@ ROOT_URLCONF = 'DemoPython.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['home/template'],
+        'DIRS': [BASE_DIR / 'home' / 'template'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -77,10 +95,19 @@ WSGI_APPLICATION = 'DemoPython.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+if os.environ.get('VERCEL'):
+    _tmp_db = Path('/tmp/db.sqlite3')
+    _src_db = BASE_DIR / 'db.sqlite3'
+    if not _tmp_db.exists() and _src_db.exists():
+        shutil.copy2(_src_db, _tmp_db)
+    _db_path = _tmp_db
+else:
+    _db_path = BASE_DIR / 'db.sqlite3'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': _db_path,
     }
 }
 
@@ -119,7 +146,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 
 # Email
