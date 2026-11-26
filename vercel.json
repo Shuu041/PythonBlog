@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "src": "DemoPython/wsgi.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "DemoPython/wsgi.py"
+    }
+  ]
+}
