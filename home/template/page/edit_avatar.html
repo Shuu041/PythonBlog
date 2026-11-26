@@ -1,0 +1,173 @@
+{% extends "page/base2.html" %}
+{% load static %}
+{% block title %}Chỉnh sửa Avatar & Nickname{% endblock %}
+
+{% block content %}
+<style>
+    .edit-avatar-card {
+        max-width: 460px;
+        width: 100%;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .edit-avatar-banner {
+        height: 82px;
+        background: linear-gradient(135deg, #d2691e, #e69a5c);
+    }
+    .edit-avatar-preview-wrap {
+        position: relative;
+        width: 116px;
+        height: 116px;
+        margin: -58px auto 12px;
+        cursor: pointer;
+    }
+    .edit-avatar-preview {
+        width: 116px;
+        height: 116px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        transition: transform 0.25s ease;
+    }
+    .edit-avatar-preview-wrap:hover .edit-avatar-preview {
+        transform: scale(1.03);
+    }
+    .edit-avatar-cam-btn {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: chocolate;
+        color: #fff;
+        border: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .upload-drop-box {
+        border: 1.5px dashed #d8c3b0;
+        background: #fcf8f4;
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .upload-drop-box:hover {
+        border-color: chocolate;
+        background: #faf1e8;
+    }
+</style>
+
+<div class="d-flex justify-content-center py-2">
+    <div class="edit-avatar-card">
+        <!-- Banner màu chocolate -->
+        <div class="edit-avatar-banner"></div>
+
+        <div class="px-4 pb-4">
+            <!-- Avatar Preview (click để đổi ảnh) -->
+            <label for="id_avatar_input" class="edit-avatar-preview-wrap d-block" title="Nhấn để chọn ảnh đại diện mới">
+                {% if profile.avatar %}
+                    <img id="avatarPreviewImg" src="{{ profile.avatar.url }}" class="edit-avatar-preview" alt="Avatar">
+                {% else %}
+                    <img id="avatarPreviewImg" src="{% static 'images/test.jpg' %}" class="edit-avatar-preview" alt="Avatar">
+                {% endif %}
+                <span class="edit-avatar-cam-btn">📷</span>
+            </label>
+
+            <div class="text-center mb-4">
+                <h5 class="fw-bold mb-1" style="color: chocolate;">Avatar & Username</h5>
+                <p class="text-muted small mb-0">@{{ user.username }}</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show py-2 small" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Nickname -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small" style="color: #444;">
+                        🏷️ {{ form.nickname.label }}
+                    </label>
+                    {{ form.nickname }}
+                    {% if form.nickname.errors %}
+                        <div class="text-danger small mt-1">{{ form.nickname.errors }}</div>
+                    {% endif %}
+                    <div class="form-text" style="font-size: 0.76rem;">
+                        Chỉ thay đổi tên ở box góc trên bên trái, không đổi tên trong Thông tin cá nhân.
+                    </div>
+                </div>
+
+                <!-- Avatar Upload đẹp gọn -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small" style="color: #444;">
+                        🖼️ {{ form.avatar.label }}
+                    </label>
+                    {{ form.avatar }}
+                    <label for="id_avatar_input" class="upload-drop-box d-block mb-0">
+                        <div class="fw-semibold" style="color: chocolate; font-size: 0.9rem;">
+                            📤 Chọn ảnh mới từ máy
+                        </div>
+                        <div id="selectedFileName" class="text-muted mt-1" style="font-size: 0.78rem;">
+                            {% if profile.avatar %}
+                                Ảnh hiện tại: {{ profile.avatar.name }}
+                            {% else %}
+                                Hỗ trợ: JPG, PNG, GIF (tối đa 5MB)
+                            {% endif %}
+                        </div>
+                    </label>
+                    {% if form.avatar.errors %}
+                        <div class="text-danger small mt-1">{{ form.avatar.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn text-white fw-semibold flex-grow-1 py-2"
+                            style="background-color: chocolate; border-radius: 10px;">
+                        💾 Lưu thay đổi
+                    </button>
+                    <a href="{% url 'index' %}" class="btn btn-outline-secondary px-4 py-2"
+                       style="border-radius: 10px;">
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const avatarInput = document.getElementById('id_avatar_input');
+const previewImg = document.getElementById('avatarPreviewImg');
+const fileNameLabel = document.getElementById('selectedFileName');
+
+if (avatarInput) {
+    avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        fileNameLabel.textContent = 'Đã chọn: ' + file.name;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            previewImg.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+{% endblock %}

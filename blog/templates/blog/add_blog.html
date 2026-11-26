@@ -1,0 +1,80 @@
+{% extends 'page/base2.html' %} 
+{% block title %}{% if is_edit %}Edit Blog{% else %}Add Blog{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container my-3">
+  <div class="card shadow-sm border-0 rounded-4 p-4 bg-white" style="max-width: 800px; margin: 0 auto;">
+    <h3 class="fw-bold mb-4" style="color: chocolate;">
+      {% if is_edit %}✏️ Chỉnh sửa bài viết{% else %}📝 Thêm bài viết mới{% endif %}
+    </h3>
+
+    {% if messages %}
+      {% for message in messages %}
+        {# Không hiển thị thông báo Đăng nhập thành công ở trang thêm / sửa bài viết #}
+        {% if "Đăng nhập thành công" not in message.message %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.media }}
+      
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Title:</label>
+        {{ form.title }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description:</label>
+        {{ form.description }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Content:</label>
+        {{ form.content }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Image:</label>
+        {{ form.image }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Audio:</label>
+        {{ form.audio }}
+      </div>
+
+      <!-- Phần chọn và thêm thẻ (Tags) -->
+      <div class="mb-3 p-3 rounded-3 bg-light border">
+        <label class="form-label fw-semibold mb-2">🏷️ {{ form.tags.label }}:</label>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% for checkbox in form.tags %}
+            <label class="d-inline-flex align-items-center gap-1 px-3 py-1 bg-white border rounded-pill shadow-sm" style="cursor: pointer; font-size: 0.9rem;">
+              {{ checkbox.tag }}
+              <span>{{ checkbox.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <label class="form-label fw-semibold small text-muted mb-1">➕ {{ form.new_tags.label }}:</label>
+        {{ form.new_tags }}
+        <div class="form-text">Bạn có thể tự sáng tạo thẻ mới (cách nhau bằng dấu phẩy <code>,</code>).</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn px-4 py-2 text-white fw-semibold" style="background-color: chocolate; border-radius: 8px;">
+          {% if is_edit %}Edit Blog{% else %}Add Blog{% endif %}
+        </button>
+        <a href="{% url 'blog' %}" class="btn btn-secondary px-3 py-2" style="border-radius: 8px;">
+          Hủy
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

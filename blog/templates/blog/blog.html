@@ -1,0 +1,9 @@
+    {% extends "page/base2.html" %}
+    {% block title %} Blog{% endblock %}
+    {% block content %}
+    {% for post in Posts %}
+        <a href="/blog/{{ post.id }}/" class="list-group-item list-group-item-action" style="font-size: 18px; color: chocolate; font-weight: bold;">
+                {{ post.title }}
+            </a>
+    {% endfor %}
+    {% endblock %}

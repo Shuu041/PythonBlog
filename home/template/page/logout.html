@@ -1,0 +1,30 @@
+{% extends "page/base_public.html" %}
+{% block title %} Đăng xuất {% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white">
+            <div class="mb-3">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle" style="width: 70px; height: 70px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" class="bi bi-check-circle" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <h3 class="fw-bold mb-2" style="color: chocolate;">Đã đăng xuất!</h3>
+            <p class="text-muted small mb-4">Bạn đã đăng xuất khỏi tài khoản thành công.</p>
+            
+            <a href="{% url 'login' %}" class="btn w-100 py-2 fw-semibold text-white shadow-sm mb-2" style="background-color: chocolate; border: none; border-radius: 8px;">
+                Đăng nhập lại
+            </a>
+            <a href="{% url 'index' %}" class="btn btn-outline-secondary w-100 py-2 small" style="border-radius: 8px;">
+                Quay về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

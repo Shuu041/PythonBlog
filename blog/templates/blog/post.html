@@ -1,0 +1,36 @@
+{% extends "page/base.html" %}
+
+{% block content %}
+<div class="col" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
+    <!-- Tiêu đề bài viết -->
+    <h2 style="color: chocolate; font-weight: bold; text-align: center; margin-bottom: 15px;">
+        {{ post.title }}
+    </h2>
+
+    <!-- Hình ảnh minh họa -->
+    {% if post.image %}
+    <div style="text-align: center; margin-bottom: 15px;">
+        <img src="{{ post.image.url }}" style="max-width: 300px; height: auto; border-radius: 8px;" />
+    </div>
+    {% endif %}
+
+    <!-- Tên/Nội dung ngắn -->
+    <p style="text-align: center; font-weight: 500; margin-bottom: 20px;">
+        {{ post.title }}
+    </p>
+
+    <!-- Trình phát nhạc (Audio) -->
+    {% if post.audio %}
+    <div style="margin-bottom: 20px;">
+        <audio src="{{ post.audio.url }}" controls></audio>
+    </div>
+    {% endif %}
+
+    <!-- Nút Quay lại -->
+    <a href="/home/blog/" style="text-decoration: none;">
+        <button style="background-color: #7f8c8d; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer;">
+            Quay lại
+        </button>
+    </a>
+</div>
+{% endblock %}

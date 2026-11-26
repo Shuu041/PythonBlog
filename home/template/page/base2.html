@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.8-dist/css/bootstrap.min.css' %}" type="text/css">
+    
+    <style>
+        html, body {
+            height: 100%;
+            background-color: #dfd0c3;
+        }
+
+        /* Hiệu ứng Hover mượt mà cho mọi nút bấm và liên kết dạng button */
+        .btn {
+            transition: all 0.25s ease-in-out;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
+            filter: brightness(1.05);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Hover hiệu ứng cho các nút điều hướng sidebar */
+        .sidebar-menu .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .sidebar-menu .nav-link:hover {
+            background-color: #f7ede2;
+            color: chocolate !important;
+            transform: translateX(4px);
+        }
+        .sidebar-menu .nav-link.logout-link:hover {
+            background-color: #ffe5e5;
+            color: #dc3545 !important;
+        }
+
+        /* Avatar bo tròn và lớp phủ nút chỉnh sửa khi ấn / hover */
+        .avatar-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            border-radius: 50%;
+            padding: 3px;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+        }
+        .avatar-wrapper:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(210, 105, 30, 0.3);
+        }
+        .avatar-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+        .avatar-edit-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.25s ease-in-out;
+            text-decoration: none;
+        }
+        .avatar-wrapper:hover .avatar-edit-overlay {
+            opacity: 1;
+        }
+        /* Info box nickname */
+        .user-info-box {
+            background: #fff;
+            border-radius: 10px;
+            padding: 8px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 0.82rem;
+            text-align: left;
+            min-width: 0;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <div class="container-fluid pt-3 flex-grow-1">
+        <div class="row align-items-center">
+            {% if user.is_authenticated %}
+                <div class="col-sm-2">
+                    <!-- Avatar + Info box ngang hàng -->
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Avatar bo tròn với overlay Edit -->
+                        <div class="avatar-wrapper flex-shrink-0" title="Ấn vào để đổi nickname & avatar">
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" class="avatar-img" alt="Avatar"/>
+                            {% else %}
+                                <img src="{% static 'images/test.jpg' %}" class="avatar-img" alt="Avatar"/>
+                            {% endif %}
+                            <a href="{% url 'edit_avatar' %}" class="avatar-edit-overlay">
+                                <span style="font-size: 1.2rem;">✏️</span>
+                                <span>Sửa</span>
+                            </a>
+                        </div>
+
+                        <!-- Info box: nickname / username / ngày sinh -->
+                        <div class="user-info-box flex-grow-1" style="min-width: 0;">
+                            <div class="fw-bold text-truncate" style="color: chocolate; font-size: 0.85rem;"
+                                 title="{{ user.profile.nickname|default:user.profile.full_name }}">
+                                {{ user.profile.nickname|default:user.profile.full_name|default:"(Chưa đặt tên)" }}
+                            </div>
+                            <div class="text-muted text-truncate" style="font-size: 0.78rem;">
+                                @{{ user.username }}
+                            </div>
+                            {% if user.profile.birth_year %}
+                            <div class="text-muted" style="font-size: 0.74rem;">
+                                🎂 {{ user.profile.birth_year }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-10 text-center">
+                    <h1 class="fw-bold" style="color: #333;">Trường Đại học Đông Á</h1>
+                </div>
+            {% else %}
+                <div class="col-12 text-center">
+                    <h1 class="fw-bold" style="color: #333;">Trường Đại học Đông Á</h1>
+                </div>
+            {% endif %}
+        </div>
+
+        <br/>
+
+        <div class="row fw-semibold">
+            {% if user.is_authenticated %}
+                <div class="col-sm-2">
+                    <div class="card border-0 shadow-sm bg-white rounded-4 p-2 sidebar-menu">
+                        <ul class="nav flex-column gap-1">
+                            <li class="nav-item">
+                                <a href="{% url 'index' %}" class="nav-link fw-semibold">
+                                    <span>👤</span>
+                                    <span>Thông tin cá nhân</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'blog' %}" class="nav-link fw-semibold">
+                                    <span>📝</span>
+                                    <span>Bài viết</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'contact' %}" class="nav-link fw-semibold">
+                                    <span>📞</span>
+                                    <span>Liên hệ</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'add_blog' %}" class="nav-link fw-semibold">
+                                    <span>➕</span>
+                                    <span>Thêm bài viết</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mt-1 pt-1 border-top">
+                                <a href="{% url 'logout' %}" class="nav-link text-danger fw-semibold logout-link">
+                                    <span>🚪</span>
+                                    <span>Đăng xuất ({{ user.username }})</span>
+                                </a>
+                            </li>
+                        </ul>
+
+                        <!-- Social links section -->
+                        <div class="mt-2 pt-2 border-top px-1">
+                            <div class="d-flex align-items-center justify-content-between mb-1 px-1">
+                                <span class="text-muted fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">MẠNG XÃ HỘI</span>
+                                <a href="{% url 'edit_social' %}" class="text-decoration-none"
+                                   style="font-size: 0.72rem; color: chocolate;" title="Chỉnh sửa link">✏️ Sửa</a>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                {% if user.profile.facebook_url %}
+                                <a href="{{ user.profile.facebook_url }}" target="_blank" rel="noopener noreferrer"
+                                   class="nav-link fw-semibold py-1" style="font-size: 0.82rem;">
+                                    <span>📘</span><span>Facebook</span>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'edit_social' %}"
+                                   class="nav-link fw-normal py-1 text-muted" style="font-size: 0.8rem; font-style: italic;">
+                                    <span>📘</span><span>Thêm Facebook...</span>
+                                </a>
+                                {% endif %}
+
+                                {% if user.profile.twitter_url %}
+                                <a href="{{ user.profile.twitter_url }}" target="_blank" rel="noopener noreferrer"
+                                   class="nav-link fw-semibold py-1" style="font-size: 0.82rem;">
+                                    <span>𝕏</span><span>Twitter</span>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'edit_social' %}"
+                                   class="nav-link fw-normal py-1 text-muted" style="font-size: 0.8rem; font-style: italic;">
+                                    <span>𝕏</span><span>Thêm Twitter...</span>
+                                </a>
+                                {% endif %}
+
+                                {% if user.profile.tiktok_url %}
+                                <a href="{{ user.profile.tiktok_url }}" target="_blank" rel="noopener noreferrer"
+                                   class="nav-link fw-semibold py-1" style="font-size: 0.82rem;">
+                                    <span>🎵</span><span>TikTok</span>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'edit_social' %}"
+                                   class="nav-link fw-normal py-1 text-muted" style="font-size: 0.8rem; font-style: italic;">
+                                    <span>🎵</span><span>Thêm TikTok...</span>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-sm-10">
+                    {% block content %}
+                    {% endblock %}
+                </div>
+            {% else %}
+                {# Khi chưa đăng nhập: Không hiện cột menu, đặt nội dung của block guest_content ra giữa #}
+                <div class="col-12 d-flex justify-content-center align-items-center" style="min-height: 45vh;">
+                    {% block guest_content %}
+                    {% endblock %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+<script src="{% static 'bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

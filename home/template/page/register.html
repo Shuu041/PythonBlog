@@ -1,0 +1,70 @@
+{% extends "page/base_public.html" %}
+{% block title %} Đăng ký {% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-4 bg-white">
+            <div class="text-center mb-3">
+                <h3 class="fw-bold" style="color: chocolate;">Đăng ký tài khoản</h3>
+                <p class="text-muted small mb-0">Điền thông tin bên dưới để tạo tài khoản mới</p>
+            </div>
+
+            {% if form.errors %}
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                    <ul class="mb-0 ps-3">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form action="." method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark small mb-1">
+                        {{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark small mb-1">
+                        {{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark small mb-1">
+                        {{ form.password1.label }}
+                    </label>
+                    {{ form.password1 }}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-dark small mb-1">
+                        {{ form.password2.label }}
+                    </label>
+                    {{ form.password2 }}
+                </div>
+
+                <button type="submit" class="btn w-100 py-2 fw-semibold text-white shadow-sm mb-3" style="background-color: chocolate; border: none; border-radius: 8px;">
+                    Đăng ký ngay
+                </button>
+
+                <div class="text-center small text-muted">
+                    Đã có tài khoản? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: chocolate;">Đăng nhập</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
