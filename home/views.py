@@ -1,3 +1,4 @@
+import os
 import requests
 from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
@@ -174,13 +175,21 @@ def Login(request):
     return render(request, "page/login.html")
 
 
+def _get_google_redirect_uri(request):
+    """Luôn ưu tiên domain production cố định trên Vercel để khớp Google OAuth Console."""
+    prod_host = os.environ.get('VERCEL_PROJECT_PRODUCTION_URL', '').strip()
+    if prod_host:
+        return f"https://{prod_host}{reverse('google_callback')}"
+    return request.build_absolute_uri(reverse('google_callback'))
+
+
 def login_google(request):
     client_id = getattr(settings, 'GOOGLE_CLIENT_ID', '').strip()
     if not client_id:
         messages.error(request, "Chưa thiết lập GOOGLE_CLIENT_ID! Vui lòng cấu hình Client ID từ Google Cloud Console trong settings.py.")
         return redirect('login')
 
-    redirect_uri = request.build_absolute_uri(reverse('google_callback'))
+    redirect_uri = _get_google_redirect_uri(request)
     google_auth_url = (
         f"https://accounts.google.com/o/oauth2/v2/auth?"
         f"client_id={client_id}&"
@@ -201,7 +210,7 @@ def google_callback(request):
 
     client_id = getattr(settings, 'GOOGLE_CLIENT_ID', '').strip()
     client_secret = getattr(settings, 'GOOGLE_CLIENT_SECRET', '').strip()
-    redirect_uri = request.build_absolute_uri(reverse('google_callback'))
+    redirect_uri = _get_google_redirect_uri(request)
 
     token_url = "https://oauth2.googleapis.com/token"
     data = {
